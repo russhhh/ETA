@@ -1,0 +1,181 @@
+<!-- === ETA Cafe: Random Question Generator (drop-in widget) === -->
+<!-- Paste this whole block INSIDE your existing dp-content-block where the suggested questions section goes. -->
+
+<div class="eta-ama-widget" role="region" aria-labelledby="eta-ama-title">
+  <h3 id="eta-ama-title" class="dp-has-icon cp-bg-mid" style="margin-top: 0;">Suggested Questions (Click to Generate)</h3>
+
+  <p style="margin-top: 10px;">
+    Press the button to generate a random AMA question. Press again for a new one.
+  </p>
+
+  <div class="eta-ama-card">
+    <p id="eta-ama-question" class="eta-ama-question" aria-live="polite">
+      Click <strong>Generate a question</strong> to get started.
+    </p>
+
+    <div class="eta-ama-actions">
+      <button type="button" class="eta-ama-btn" id="eta-ama-generate">Generate a question</button>
+      <button type="button" class="eta-ama-btn eta-ama-btn-secondary" id="eta-ama-copy" disabled>Copy</button>
+    </div>
+
+    <p class="eta-ama-meta" id="eta-ama-meta" aria-live="polite"></p>
+  </div>
+
+  <!-- Fallback (shows if scripts are stripped/blocked) -->
+  <noscript>
+    <div class="alert-info alert text" style="margin-top: 12px;">
+      <strong>Note:</strong> Your browser is blocking scripts, so the randomizer can’t run.
+      Here are the suggested questions as a list:
+      <ul style="padding-left: 20px; margin-top: 8px;">
+        <li><strong>First 100 Days:</strong> What are the most common mistakes new owner-operators make right after closing?</li>
+        <li><strong>Investor Support:</strong> What does “helpful” investor involvement look like in practice (weekly calls, monthly reporting, introductions, troubleshooting)?</li>
+        <li><strong>Board Dynamics:</strong> How do you handle disagreement between an operator and investors without burning trust?</li>
+        <li><strong>Capital Allocation:</strong> When should a new owner reinvest aggressively vs. protect cash? What signals do you look for?</li>
+        <li><strong>People &amp; Culture:</strong> What people issues show up most often post-acquisition (legacy managers, key employee risk, culture shifts)?</li>
+        <li><strong>Bad News:</strong> What’s the best way for an operator to communicate setbacks to investors?</li>
+        <li><strong>Growth Decisions:</strong> What’s your take on add-on acquisitions for first-time operators—when is it smart, and when is it reckless?</li>
+        <li><strong>Exit Thinking:</strong> How early do you expect an operator to have a view on hold vs. sell vs. compound?</li>
+      </ul>
+    </div>
+  </noscript>
+</div>
+
+<style>
+  /* Scoped styles so we don't mess with the rest of your Canvas page */
+  .eta-ama-widget .eta-ama-card{
+    border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 10px;
+    background: rgba(255,255,255,0.75);
+  }
+
+  .eta-ama-widget .eta-ama-question{
+    font-size: 1.05em;
+    margin: 0 0 12px 0;
+    line-height: 1.45;
+  }
+
+  .eta-ama-widget .eta-ama-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .eta-ama-widget .eta-ama-btn{
+    appearance: none;
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #2d2d2d;
+    color: #fff;
+  }
+
+  .eta-ama-widget .eta-ama-btn:focus{
+    outline: 3px solid rgba(75,46,131,0.35);
+    outline-offset: 2px;
+  }
+
+  .eta-ama-widget .eta-ama-btn[disabled]{
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .eta-ama-widget .eta-ama-btn-secondary{
+    background: #4b2e83; /* UW-ish purple; change if you want */
+  }
+
+  .eta-ama-widget .eta-ama-meta{
+    margin: 10px 0 0 0;
+    font-size: 0.95em;
+    opacity: 0.85;
+  }
+</style>
+
+<script>
+  (function () {
+    // If Canvas strips scripts, this won't run; the <noscript> fallback will still show.
+    var questions = [
+      "First 100 Days: What are the most common mistakes new owner-operators make right after closing?",
+      "Investor Support: What does “helpful” investor involvement look like in practice (weekly calls, monthly reporting, introductions, troubleshooting)?",
+      "Board Dynamics: How do you handle disagreement between an operator and investors without burning trust?",
+      "Capital Allocation: When should a new owner reinvest aggressively vs. protect cash? What signals do you look for?",
+      "People & Culture: What people issues show up most often post-acquisition (legacy managers, key employee risk, culture shifts)?",
+      "Bad News: What’s the best way for an operator to communicate setbacks to investors?",
+      "Growth Decisions: What’s your take on add-on acquisitions for first-time operators—when is it smart, and when is it reckless?",
+      "Exit Thinking: How early do you expect an operator to have a view on hold vs. sell vs. compound?"
+    ];
+
+    // Shuffle + “no repeats until exhausted”
+    function shuffle(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
+      }
+      return a;
+    }
+
+    var pool = shuffle(questions);
+    var shownCount = 0;
+
+    var questionEl = document.getElementById("eta-ama-question");
+    var metaEl = document.getElementById("eta-ama-meta");
+    var generateBtn = document.getElementById("eta-ama-generate");
+    var copyBtn = document.getElementById("eta-ama-copy");
+
+    if (!questionEl || !generateBtn || !copyBtn || !metaEl) return;
+
+    function nextQuestion() {
+      if (pool.length === 0) {
+        pool = shuffle(questions);
+        shownCount = 0;
+      }
+      var q = pool.pop();
+      shownCount += 1;
+
+      questionEl.textContent = q;
+      metaEl.textContent = "Showing question " + shownCount + " of " + questions.length + " (reshuffles after all questions).";
+      copyBtn.disabled = false;
+      copyBtn.setAttribute("aria-disabled", "false");
+    }
+
+    function copyQuestion() {
+      var text = questionEl.textContent || "";
+      if (!text || text.indexOf("Generate a question") !== -1) return;
+
+      // Prefer Clipboard API, fallback to execCommand
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          metaEl.textContent = "Copied to clipboard ✓";
+        }).catch(function () {
+          metaEl.textContent = "Copy failed. Select the text and copy manually.";
+        });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "absolute";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          metaEl.textContent = "Copied to clipboard ✓";
+        } catch (e) {
+          metaEl.textContent = "Copy failed. Select the text and copy manually.";
+        }
+        document.body.removeChild(ta);
+      }
+    }
+
+    generateBtn.addEventListener("click", nextQuestion);
+    copyBtn.addEventListener("click", copyQuestion);
+  })();
+</script>
+<!-- === /ETA Cafe: Random Question Generator === -->
